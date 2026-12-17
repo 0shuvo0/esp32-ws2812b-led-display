@@ -385,8 +385,10 @@ static bool applyTouchAction(const char* action) {
 // ---------------- HTTP Route Helpers ----------------
 static void sendCorsHeaders() {
   http.sendHeader("Access-Control-Allow-Origin", "*");
-  http.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  http.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+  http.sendHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  http.sendHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  http.sendHeader("Access-Control-Allow-Private-Network", "true");
+  http.sendHeader("Access-Control-Max-Age", "86400");
 }
 
 static void sendJson(int code, const String& json) {

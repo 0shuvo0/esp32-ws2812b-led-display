@@ -3,10 +3,31 @@ import { AppConfig, DEFAULT_STATE, FullState } from './types';
 export type ConnStatus = 'connecting' | 'connected' | 'error';
 
 const LS_HOST_KEY = 'esp32_matrix_host';
+function isLanHost(hostname: string): boolean {
+  return (
+    hostname.endsWith('.local') ||
+    /^192\.168\./.test(hostname) ||
+    /^10\./.test(hostname) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(hostname)
+  );
+}
+
 export function getDefaultHost(): string {
+  if (typeof window !== 'undefined') {
+    const paramHost = new URLSearchParams(window.location.search).get('host')?.trim();
+    if (paramHost) {
+      setSavedHost(paramHost);
+      return paramHost;
+    }
+  }
   const saved = localStorage.getItem(LS_HOST_KEY);
   if (saved) return saved;
-  if (typeof window !== 'undefined' && window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+  if (
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'http:' &&
+    window.location.hostname &&
+    isLanHost(window.location.hostname)
+  ) {
     return window.location.host;
   }
   return 'esp32display.local';
@@ -109,9 +130,13 @@ export class EspClient {
       this.emitState();
       this.openWebSocket();
     } catch (error) {
-      this.lastError = error instanceof Error && error.name === 'AbortError'
-        ? `Connection timed out for ${this.host}`
-        : `Could not connect to ${this.host}`;
+      if (error instanceof Error && error.name === 'AbortError') {
+        this.lastError = `Connection timed out for ${this.host}`;
+      } else if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
+        this.lastError = `Could not reach ${this.host}. On HTTPS (Netlify), allow "Insecure content" in browser Site Settings for this site, or open http://${this.host.replace(/^https?:\/\//, '')} directly.`;
+      } else {
+        this.lastError = `Could not connect to ${this.host}`;
+      }
       this.status = 'error';
       this.emitState();
       this.scheduleReconnect();
@@ -120,10 +145,12 @@ export class EspClient {
 
   private openWebSocket() {
     if (this.destroyed) return;
+    let opened = false;
     try {
       const ws = new WebSocket(this.wsUrl());
       ws.binaryType = 'arraybuffer';
       ws.onopen = () => {
+        opened = true;
         this.lastError = '';
         this.status = 'connected';
         this.emitState();
@@ -141,7 +168,7 @@ export class EspClient {
         }
       };
       ws.onclose = () => {
-        if (!this.destroyed && this.status === 'connected') {
+        if (opened && !this.destroyed && this.status === 'connected') {
           this.lastError = `Disconnected from ${this.host}`;
           this.status = 'error';
           this.emitState();
@@ -153,9 +180,7 @@ export class EspClient {
       };
       this.ws = ws;
     } catch {
-      this.lastError = `Could not open WebSocket connection to ${this.host}`;
-      this.status = 'error';
-      this.emitState();
+      // HTTP control still works even if WebSocket is blocked
     }
   }
 

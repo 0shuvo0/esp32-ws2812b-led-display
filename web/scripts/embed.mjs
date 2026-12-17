@@ -28,5 +28,10 @@ ${lines.join(',\n')}
 const size_t WEB_UI_GZ_LEN = sizeof(WEB_UI_GZ);
 `;
 
+if (!fs.existsSync(path.dirname(outHeader))) {
+  console.log(`Skipped embedding web UI (${path.dirname(outHeader)} not found)`);
+  process.exit(0);
+}
+
 fs.writeFileSync(outHeader, header);
 console.log(`Embedded web UI: ${html.length} B -> ${gz.length} B gzip -> include/web_ui.h`);
