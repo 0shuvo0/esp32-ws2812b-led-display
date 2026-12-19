@@ -301,75 +301,86 @@ export function renderArtSim(style: number, nowMs: number, speed: number): RGBFr
       }
       break;
     }
-    case 8: { // Retro Arcade Sprites
-      const scene = Math.floor(t * 0.35) % 6;
+    case 8: { // Space Invader
       const f2 = Math.floor(t * 3.5) % 2 === 1;
-      if (scene === 0) {
-        const inv = f2
-          ? [0b00100100,0b10011001,0b11111111,0b11011011,0b01111110,0b10000001]
-          : [0b00100100,0b00011000,0b01111110,0b11011011,0b11111111,0b01000010];
-        const oy = 2 + Math.round(Math.sin(t * 2.2));
-        const [r, g, b] = hsvToRgb(100 + t * 25, 235, 255);
-        for (let row = 0; row < 6; row++) {
-          for (let c = 0; c < 8; c++) {
-            if (inv[row] & (1 << (7 - c))) setPx(buf, c, oy + row, r, g, b);
-          }
+      const inv = f2
+        ? [0b00100100,0b10011001,0b11111111,0b11011011,0b01111110,0b10000001]
+        : [0b00100100,0b00011000,0b01111110,0b11011011,0b11111111,0b01000010];
+      const oy = 2 + Math.round(Math.sin(t * 2.2));
+      const [r, g, b] = hsvToRgb(100 + t * 25, 235, 255);
+      for (let row = 0; row < 6; row++) {
+        for (let c = 0; c < 8; c++) {
+          if (inv[row] & (1 << (7 - c))) setPx(buf, c, oy + row, r, g, b);
         }
-      } else if (scene === 1) {
-        const heart = [0b0110110,0b1111111,0b1111111,0b0111110,0b0011100,0b0001000];
-        const [r, g, b] = hsvToRgb(245, 240, 160 + 95 * Math.abs(Math.sin(t * 3.2)));
-        for (let row = 0; row < 6; row++) {
-          for (let c = 0; c < 7; c++) {
-            if (heart[row] & (1 << (6 - c))) setPx(buf, 1 + c, 2 + row, r, g, b);
-          }
-        }
-      } else if (scene === 2) {
-        const px = (Math.floor(t * 4.5) % 12) - 2;
-        for (let dx = 1; dx <= 7; dx += 2) if (dx > px + 1) setPx(buf, dx, 5, 255, 210, 140);
-        for (let dy = -2; dy <= 2; dy++) {
-          for (let dx = -2; dx <= 2; dx++) {
-            if (dx * dx + dy * dy <= 5) {
-              if (f2 && dx > 0 && Math.abs(dy) <= dx) continue;
-              setPx(buf, px + dx, 5 + dy, 255, 220, 0);
-            }
-          }
-        }
-      } else if (scene === 3) {
-        const ghost = f2
-          ? [0b0111110,0b1111111,0b1111111,0b1111111,0b1111111,0b1111111,0b0101010]
-          : [0b0111110,0b1111111,0b1111111,0b1111111,0b1111111,0b1111111,0b1010101];
-        const hues = [0, 218, 132, 24];
-        const [r, g, b] = hsvToRgb(hues[Math.floor(t * 1.1) % 4], 235, 255);
-        const oy = 2 + (f2 ? 0 : 1);
-        for (let row = 0; row < 7; row++) {
-          for (let c = 0; c < 7; c++) if (ghost[row] & (1 << (6 - c))) setPx(buf, 1 + c, oy + row, r, g, b);
-        }
-        const eo = f2 ? 1 : 0;
-        [2, 3, 5, 6].forEach((ex) => setPx(buf, ex, oy + 2, 255, 255, 255));
-        setPx(buf, 2 + eo, oy + 2, 30, 80, 255);
-        setPx(buf, 5 + eo, oy + 2, 30, 80, 255);
-      } else if (scene === 4) {
-        const oy = Math.round(Math.sin(t * 4.5));
-        setPx(buf, 4, 1 + oy, 255, 60, 60);
-        for (let y = 2; y <= 6; y++) for (let x = 3; x <= 5; x++) setPx(buf, x, y + oy, 235, 240, 255);
-        setPx(buf, 4, 3 + oy, 0, 215, 255); setPx(buf, 4, 4 + oy, 0, 215, 255);
-        [2, 6].forEach((fx) => { setPx(buf, fx, 5 + oy, 255, 50, 70); setPx(buf, fx, 6 + oy, 255, 50, 70); });
-        setPx(buf, 4, 7 + oy, 255, 220, 40);
-        setPx(buf, 3, 8 + oy, 255, f2 ? 110 : 60, 0);
-        setPx(buf, 5, 8 + oy, 255, f2 ? 110 : 60, 0);
-        setPx(buf, 4, 8 + oy, 255, 255, 180);
-        if (f2) setPx(buf, 4, 9 + oy, 255, 90, 0);
-      } else {
-        const oy = 2 + (f2 ? 0 : 1);
-        const cap = [0b0111110,0b1111111,0b1111111,0b1111111];
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) if (cap[r] & (1 << (6 - c))) setPx(buf, 1 + c, oy + r, 255, 35, 65);
-        [[2,1],[3,1],[6,1],[4,2],[5,2]].forEach(([sx, sy]) => setPx(buf, sx, oy + sy, 255, 255, 255));
-        for (let y = 4; y <= 6; y++) for (let x = 2; x <= 6; x++) setPx(buf, x, oy + y, 255, 225, 175);
-        setPx(buf, 3, oy + 4, 40, 30, 30); setPx(buf, 5, oy + 4, 40, 30, 30);
       }
       break;
     }
-    case 9: { // Neon Metaballs
+    case 9: { // Pixel Heart
+      const heart = [0b0110110,0b1111111,0b1111111,0b0111110,0b0011100,0b0001000];
+      const [r, g, b] = hsvToRgb(245, 240, 160 + 95 * Math.abs(Math.sin(t * 3.2)));
+      for (let row = 0; row < 6; row++) {
+        for (let c = 0; c < 7; c++) {
+          if (heart[row] & (1 << (6 - c))) setPx(buf, 1 + c, 2 + row, r, g, b);
+        }
+      }
+      break;
+    }
+    case 10: { // Pac-Man
+      const f2 = Math.floor(t * 3.5) % 2 === 1;
+      const px = (Math.floor(t * 4.5) % 12) - 2;
+      for (let dx = 1; dx <= 7; dx += 2) if (dx > px + 1) setPx(buf, dx, 5, 255, 210, 140);
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          if (dx * dx + dy * dy <= 5) {
+            if (f2 && dx > 0 && Math.abs(dy) <= dx) continue;
+            setPx(buf, px + dx, 5 + dy, 255, 220, 0);
+          }
+        }
+      }
+      break;
+    }
+    case 11: { // Arcade Ghost
+      const f2 = Math.floor(t * 3.5) % 2 === 1;
+      const ghost = f2
+        ? [0b0111110,0b1111111,0b1111111,0b1111111,0b1111111,0b1111111,0b0101010]
+        : [0b0111110,0b1111111,0b1111111,0b1111111,0b1111111,0b1111111,0b1010101];
+      const hues = [0, 218, 132, 24];
+      const [r, g, b] = hsvToRgb(hues[Math.floor(t * 1.1) % 4], 235, 255);
+      const oy = 2 + (f2 ? 0 : 1);
+      for (let row = 0; row < 7; row++) {
+        for (let c = 0; c < 7; c++) if (ghost[row] & (1 << (6 - c))) setPx(buf, 1 + c, oy + row, r, g, b);
+      }
+      const eo = f2 ? 1 : 0;
+      [2, 3, 5, 6].forEach((ex) => setPx(buf, ex, oy + 2, 255, 255, 255));
+      setPx(buf, 2 + eo, oy + 2, 30, 80, 255);
+      setPx(buf, 5 + eo, oy + 2, 30, 80, 255);
+      break;
+    }
+    case 12: { // Pixel Rocket
+      const f2 = Math.floor(t * 3.5) % 2 === 1;
+      const oy = Math.round(Math.sin(t * 4.5));
+      setPx(buf, 4, 1 + oy, 255, 60, 60);
+      for (let y = 2; y <= 6; y++) for (let x = 3; x <= 5; x++) setPx(buf, x, y + oy, 235, 240, 255);
+      setPx(buf, 4, 3 + oy, 0, 215, 255); setPx(buf, 4, 4 + oy, 0, 215, 255);
+      [2, 6].forEach((fx) => { setPx(buf, fx, 5 + oy, 255, 50, 70); setPx(buf, fx, 6 + oy, 255, 50, 70); });
+      setPx(buf, 4, 7 + oy, 255, 220, 40);
+      setPx(buf, 3, 8 + oy, 255, f2 ? 110 : 60, 0);
+      setPx(buf, 5, 8 + oy, 255, f2 ? 110 : 60, 0);
+      setPx(buf, 4, 8 + oy, 255, 255, 180);
+      if (f2) setPx(buf, 4, 9 + oy, 255, 90, 0);
+      break;
+    }
+    case 13: { // Power-Up Mushroom
+      const f2 = Math.floor(t * 3.5) % 2 === 1;
+      const oy = 2 + (f2 ? 0 : 1);
+      const cap = [0b0111110,0b1111111,0b1111111,0b1111111];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) if (cap[r] & (1 << (6 - c))) setPx(buf, 1 + c, oy + r, 255, 35, 65);
+      [[2,1],[3,1],[6,1],[4,2],[5,2]].forEach(([sx, sy]) => setPx(buf, sx, oy + sy, 255, 255, 255));
+      for (let y = 4; y <= 6; y++) for (let x = 2; x <= 6; x++) setPx(buf, x, oy + y, 255, 225, 175);
+      setPx(buf, 3, oy + 4, 40, 30, 30); setPx(buf, 5, oy + 4, 40, 30, 30);
+      break;
+    }
+    case 14: { // Neon Metaballs
       const cx = [4 + 3 * Math.sin(t * 1.1), 4 + 3.2 * Math.cos(t * 0.85 + 2), 4 + 2.8 * Math.sin(t * 1.4 + 4)];
       const cy = [5 + 4 * Math.cos(t * 0.9), 5 + 4.2 * Math.sin(t * 1.2 + 1), 5 + 3.8 * Math.cos(t * 0.7 + 3)];
       for (let y = 0; y < H; y++) {
@@ -380,7 +391,7 @@ export function renderArtSim(style: number, nowMs: number, speed: number): RGBFr
       }
       break;
     }
-    case 10: // Prism Waves
+    case 15: // Prism Waves
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const w1 = Math.sin(x * 0.65 + y * 0.48 - t * 3.1);
@@ -391,7 +402,7 @@ export function renderArtSim(style: number, nowMs: number, speed: number): RGBFr
         }
       }
       break;
-    case 11: // Supernova
+    case 16: // Supernova
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const dx = x - 4, dy = y - 5;
@@ -405,7 +416,7 @@ export function renderArtSim(style: number, nowMs: number, speed: number): RGBFr
         }
       }
       break;
-    case 12: // Cyber Grid
+    case 17: // Cyber Grid
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const onX = x % 3 === 0, onY = y % 3 === 0;
@@ -424,7 +435,7 @@ export function renderArtSim(style: number, nowMs: number, speed: number): RGBFr
         }
       }
       break;
-    case 13: { // Pixel Emojis
+    case 18: { // Pixel Emojis
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const [r, g, b] = hsvToRgb(165 + x * 10 + y * 8 + t * 28, 215, 72);

@@ -25,7 +25,7 @@ enum DisplayMode : uint8_t {
   MODE_COUNT    = 6
 };
 
-constexpr uint8_t ART_STYLE_COUNT      = 14;
+constexpr uint8_t ART_STYLE_COUNT      = 19;
 constexpr uint8_t AUDIO_STYLE_COUNT    = 4;
 constexpr uint8_t CLOCK_STYLE_COUNT    = 3;
 constexpr uint8_t POMODORO_STYLE_COUNT = 4;

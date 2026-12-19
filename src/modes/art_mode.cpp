@@ -12,7 +12,12 @@ static const char* STYLE_NAMES[ART_STYLE_COUNT] = {
   "Portal Vortex",
   "Cosmic Atom",
   "Zen Ripple",
-  "Arcade Sprites",
+  "Space Invader",
+  "Pixel Heart",
+  "Pac-Man",
+  "Arcade Ghost",
+  "Pixel Rocket",
+  "Power-Up Mushroom",
   "Neon Metaballs",
   "Prism Waves",
   "Supernova",
@@ -214,117 +219,124 @@ static void animZenRipple(float t) {
   }
 }
 
-// 8. Retro Arcade Sprites (Invader, Heart, Pac-Man, Ghost, Rocket, Mushroom)
-static void animArcadeSprites(float t) {
+// 8. Space Invader
+static void animSpaceInvader(float t) {
   Matrix::clear();
-  int scene = ((int)(t * 0.35f)) % 6;
   bool frame2 = ((int)(t * 3.5f) % 2) == 1;
-
-  if (scene == 0) {
-    // Space Invader (8x6 centered at x=0, y=2)
-    static const uint8_t INV[2][6] = {
-      {0b00100100, 0b00011000, 0b01111110, 0b11011011, 0b11111111, 0b01000010},
-      {0b00100100, 0b10011001, 0b11111111, 0b11011011, 0b01111110, 0b10000001}
-    };
-    const uint8_t* sp = INV[frame2 ? 1 : 0];
-    int oy = 2 + (int)roundf(sinf(t * 2.2f));
-    for (int r = 0; r < 6; r++) {
-      for (int c = 0; c < 8; c++) {
-        if (sp[r] & (1 << (7 - c))) {
-          Matrix::setPixel(c, oy + r, CHSV(100 + (uint8_t)(t * 25), 235, 255));
-        }
+  static const uint8_t INV[2][6] = {
+    {0b00100100, 0b00011000, 0b01111110, 0b11011011, 0b11111111, 0b01000010},
+    {0b00100100, 0b10011001, 0b11111111, 0b11011011, 0b01111110, 0b10000001}
+  };
+  const uint8_t* sp = INV[frame2 ? 1 : 0];
+  int oy = 2 + (int)roundf(sinf(t * 2.2f));
+  for (int r = 0; r < 6; r++) {
+    for (int c = 0; c < 8; c++) {
+      if (sp[r] & (1 << (7 - c))) {
+        Matrix::setPixel(c, oy + r, CHSV(100 + (uint8_t)(t * 25), 235, 255));
       }
     }
-  } else if (scene == 1) {
-    // Pulsing Pixel Heart (7x6 centered at x=1, y=2)
-    static const uint8_t HEART[6] = {
-      0b0110110, 0b1111111, 0b1111111, 0b0111110, 0b0011100, 0b0001000
-    };
-    uint8_t v = (uint8_t)(160 + 95 * fabsf(sinf(t * 3.2f)));
-    for (int r = 0; r < 6; r++) {
-      for (int c = 0; c < 7; c++) {
-        if (HEART[r] & (1 << (6 - c))) {
-          Matrix::setPixel(1 + c, 2 + r, CHSV(245, 240, v));
-        }
-      }
-    }
-  } else if (scene == 2) {
-    // Pac-Man chomping pellets across center
-    int px = ((int)(t * 4.5f)) % 12 - 2;
-    for (int dotX = 1; dotX <= 7; dotX += 2) {
-      if (dotX > px + 1) Matrix::setPixel(dotX, 5, CRGB(255, 210, 140));
-    }
-    for (int dy = -2; dy <= 2; dy++) {
-      for (int dx = -2; dx <= 2; dx++) {
-        if (dx * dx + dy * dy <= 5) {
-          if (frame2 && dx > 0 && abs(dy) <= dx) continue; // mouth open
-          Matrix::setPixel(px + dx, 5 + dy, CRGB(255, 220, 0));
-        }
-      }
-    }
-  } else if (scene == 3) {
-    // Arcade Ghost (7x7 centered at x=1, y=2)
-    static const uint8_t GHOST[2][7] = {
-      {0b0111110, 0b1111111, 0b1111111, 0b1111111, 0b1111111, 0b1111111, 0b1010101},
-      {0b0111110, 0b1111111, 0b1111111, 0b1111111, 0b1111111, 0b1111111, 0b0101010}
-    };
-    static const uint8_t GHOST_HUES[4] = {0, 218, 132, 24}; // Red, Pink, Cyan, Orange
-    uint8_t hue = GHOST_HUES[((int)(t * 1.1f)) % 4];
-    const uint8_t* sp = GHOST[frame2 ? 1 : 0];
-    int oy = 2 + (frame2 ? 0 : 1);
-    for (int r = 0; r < 7; r++) {
-      for (int c = 0; c < 7; c++) {
-        if (sp[r] & (1 << (6 - c))) {
-          Matrix::setPixel(1 + c, oy + r, CHSV(hue, 235, 255));
-        }
-      }
-    }
-    // Eyes
-    int eyeOff = frame2 ? 1 : 0;
-    Matrix::setPixel(2, oy + 2, CRGB::White); Matrix::setPixel(3, oy + 2, CRGB::White);
-    Matrix::setPixel(5, oy + 2, CRGB::White); Matrix::setPixel(6, oy + 2, CRGB::White);
-    Matrix::setPixel(2 + eyeOff, oy + 2, CRGB(30, 80, 255));
-    Matrix::setPixel(5 + eyeOff, oy + 2, CRGB(30, 80, 255));
-  } else if (scene == 4) {
-    // Pixel Rocket blasting off
-    int oy = (int)roundf(sinf(t * 4.5f));
-    // Body
-    Matrix::setPixel(4, 1 + oy, CRGB(255, 60, 60));
-    Matrix::drawRect(3, 2 + oy, 3, 5, CRGB(235, 240, 255), true);
-    Matrix::setPixel(4, 3 + oy, CRGB(0, 215, 255)); // Window
-    Matrix::setPixel(4, 4 + oy, CRGB(0, 215, 255));
-    // Fins
-    Matrix::setPixel(2, 5 + oy, CRGB(255, 50, 70));
-    Matrix::setPixel(2, 6 + oy, CRGB(255, 50, 70));
-    Matrix::setPixel(6, 5 + oy, CRGB(255, 50, 70));
-    Matrix::setPixel(6, 6 + oy, CRGB(255, 50, 70));
-    // Thruster flame
-    Matrix::setPixel(4, 7 + oy, CRGB(255, 220, 40));
-    Matrix::setPixel(3, 8 + oy, frame2 ? CRGB(255, 110, 0) : CRGB(255, 60, 0));
-    Matrix::setPixel(5, 8 + oy, frame2 ? CRGB(255, 110, 0) : CRGB(255, 60, 0));
-    Matrix::setPixel(4, 8 + oy, CRGB(255, 255, 180));
-    if (frame2) Matrix::setPixel(4, 9 + oy, CRGB(255, 90, 0));
-  } else {
-    // Power-Up Mushroom (7x7 centered at x=1, y=2)
-    int oy = 2 + (frame2 ? 0 : 1);
-    // Cap
-    static const uint8_t CAP[4] = {0b0111110, 0b1111111, 0b1111111, 0b1111111};
-    for (int r = 0; r < 4; r++) {
-      for (int c = 0; c < 7; c++) {
-        if (CAP[r] & (1 << (6 - c))) {
-          Matrix::setPixel(1 + c, oy + r, CRGB(255, 35, 65));
-        }
-      }
-    }
-    // White spots
-    Matrix::setPixel(2, oy + 1, CRGB::White); Matrix::setPixel(3, oy + 1, CRGB::White);
-    Matrix::setPixel(6, oy + 1, CRGB::White);
-    Matrix::setPixel(4, oy + 2, CRGB::White); Matrix::setPixel(5, oy + 2, CRGB::White);
-    // Stem
-    Matrix::drawRect(2, oy + 4, 5, 3, CRGB(255, 225, 175), true);
-    Matrix::setPixel(3, oy + 4, CRGB(40, 30, 30));
-    Matrix::setPixel(5, oy + 4, CRGB(40, 30, 30));
   }
+}
+
+// 9. Pulsing Pixel Heart
+static void animPixelHeart(float t) {
+  Matrix::clear();
+  static const uint8_t HEART[6] = {
+    0b0110110, 0b1111111, 0b1111111, 0b0111110, 0b0011100, 0b0001000
+  };
+  uint8_t v = (uint8_t)(160 + 95 * fabsf(sinf(t * 3.2f)));
+  for (int r = 0; r < 6; r++) {
+    for (int c = 0; c < 7; c++) {
+      if (HEART[r] & (1 << (6 - c))) {
+        Matrix::setPixel(1 + c, 2 + r, CHSV(245, 240, v));
+      }
+    }
+  }
+}
+
+// 10. Pac-Man
+static void animPacMan(float t) {
+  Matrix::clear();
+  bool frame2 = ((int)(t * 3.5f) % 2) == 1;
+  int px = ((int)(t * 4.5f)) % 12 - 2;
+  for (int dotX = 1; dotX <= 7; dotX += 2) {
+    if (dotX > px + 1) Matrix::setPixel(dotX, 5, CRGB(255, 210, 140));
+  }
+  for (int dy = -2; dy <= 2; dy++) {
+    for (int dx = -2; dx <= 2; dx++) {
+      if (dx * dx + dy * dy <= 5) {
+        if (frame2 && dx > 0 && abs(dy) <= dx) continue; // mouth open
+        Matrix::setPixel(px + dx, 5 + dy, CRGB(255, 220, 0));
+      }
+    }
+  }
+}
+
+// 11. Arcade Ghost
+static void animArcadeGhost(float t) {
+  Matrix::clear();
+  bool frame2 = ((int)(t * 3.5f) % 2) == 1;
+  static const uint8_t GHOST[2][7] = {
+    {0b0111110, 0b1111111, 0b1111111, 0b1111111, 0b1111111, 0b1111111, 0b1010101},
+    {0b0111110, 0b1111111, 0b1111111, 0b1111111, 0b1111111, 0b1111111, 0b0101010}
+  };
+  static const uint8_t GHOST_HUES[4] = {0, 218, 132, 24}; // Red, Pink, Cyan, Orange
+  uint8_t hue = GHOST_HUES[((int)(t * 1.1f)) % 4];
+  const uint8_t* sp = GHOST[frame2 ? 1 : 0];
+  int oy = 2 + (frame2 ? 0 : 1);
+  for (int r = 0; r < 7; r++) {
+    for (int c = 0; c < 7; c++) {
+      if (sp[r] & (1 << (6 - c))) {
+        Matrix::setPixel(1 + c, oy + r, CHSV(hue, 235, 255));
+      }
+    }
+  }
+  int eyeOff = frame2 ? 1 : 0;
+  Matrix::setPixel(2, oy + 2, CRGB::White); Matrix::setPixel(3, oy + 2, CRGB::White);
+  Matrix::setPixel(5, oy + 2, CRGB::White); Matrix::setPixel(6, oy + 2, CRGB::White);
+  Matrix::setPixel(2 + eyeOff, oy + 2, CRGB(30, 80, 255));
+  Matrix::setPixel(5 + eyeOff, oy + 2, CRGB(30, 80, 255));
+}
+
+// 12. Pixel Rocket
+static void animPixelRocket(float t) {
+  Matrix::clear();
+  bool frame2 = ((int)(t * 3.5f) % 2) == 1;
+  int oy = (int)roundf(sinf(t * 4.5f));
+  Matrix::setPixel(4, 1 + oy, CRGB(255, 60, 60));
+  Matrix::drawRect(3, 2 + oy, 3, 5, CRGB(235, 240, 255), true);
+  Matrix::setPixel(4, 3 + oy, CRGB(0, 215, 255));
+  Matrix::setPixel(4, 4 + oy, CRGB(0, 215, 255));
+  Matrix::setPixel(2, 5 + oy, CRGB(255, 50, 70));
+  Matrix::setPixel(2, 6 + oy, CRGB(255, 50, 70));
+  Matrix::setPixel(6, 5 + oy, CRGB(255, 50, 70));
+  Matrix::setPixel(6, 6 + oy, CRGB(255, 50, 70));
+  Matrix::setPixel(4, 7 + oy, CRGB(255, 220, 40));
+  Matrix::setPixel(3, 8 + oy, frame2 ? CRGB(255, 110, 0) : CRGB(255, 60, 0));
+  Matrix::setPixel(5, 8 + oy, frame2 ? CRGB(255, 110, 0) : CRGB(255, 60, 0));
+  Matrix::setPixel(4, 8 + oy, CRGB(255, 255, 180));
+  if (frame2) Matrix::setPixel(4, 9 + oy, CRGB(255, 90, 0));
+}
+
+// 13. Power-Up Mushroom
+static void animMushroom(float t) {
+  Matrix::clear();
+  bool frame2 = ((int)(t * 3.5f) % 2) == 1;
+  int oy = 2 + (frame2 ? 0 : 1);
+  static const uint8_t CAP[4] = {0b0111110, 0b1111111, 0b1111111, 0b1111111};
+  for (int r = 0; r < 4; r++) {
+    for (int c = 0; c < 7; c++) {
+      if (CAP[r] & (1 << (6 - c))) {
+        Matrix::setPixel(1 + c, oy + r, CRGB(255, 35, 65));
+      }
+    }
+  }
+  Matrix::setPixel(2, oy + 1, CRGB::White); Matrix::setPixel(3, oy + 1, CRGB::White);
+  Matrix::setPixel(6, oy + 1, CRGB::White);
+  Matrix::setPixel(4, oy + 2, CRGB::White); Matrix::setPixel(5, oy + 2, CRGB::White);
+  Matrix::drawRect(2, oy + 4, 5, 3, CRGB(255, 225, 175), true);
+  Matrix::setPixel(3, oy + 4, CRGB(40, 30, 30));
+  Matrix::setPixel(5, oy + 4, CRGB(40, 30, 30));
 }
 
 // 15. Neon Metaballs (Additive R/G/B collision)
@@ -508,12 +520,17 @@ void render(uint8_t style, uint8_t speed) {
     case 5:  animVortex(t); break;
     case 6:  animAtom(t); break;
     case 7:  animZenRipple(t); break;
-    case 8:  animArcadeSprites(t); break;
-    case 9:  animNeonMetaballs(t); break;
-    case 10: animPrismWaves(t); break;
-    case 11: animSupernova(t); break;
-    case 12: animCyberGrid(t); break;
-    case 13: animPixelEmojis(t); break;
+    case 8:  animSpaceInvader(t); break;
+    case 9:  animPixelHeart(t); break;
+    case 10: animPacMan(t); break;
+    case 11: animArcadeGhost(t); break;
+    case 12: animPixelRocket(t); break;
+    case 13: animMushroom(t); break;
+    case 14: animNeonMetaballs(t); break;
+    case 15: animPrismWaves(t); break;
+    case 16: animSupernova(t); break;
+    case 17: animCyberGrid(t); break;
+    case 18: animPixelEmojis(t); break;
     default: animPlasma(t); break;
   }
 }
